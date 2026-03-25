@@ -2,8 +2,13 @@ import { getIronSession } from 'iron-session'
 import { cookies } from 'next/headers'
 import type { SessionData } from './types'
 
+const sessionPassword = process.env.IRON_SESSION_PASSWORD
+if (!sessionPassword) {
+  throw new Error('IRON_SESSION_PASSWORD not configured')
+}
+
 const sessionOptions = {
-  password: process.env.IRON_SESSION_PASSWORD!,
+  password: sessionPassword,
   cookieName: 'twitter-clone-session',
   cookieOptions: {
     httpOnly: true,

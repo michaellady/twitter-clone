@@ -20,6 +20,13 @@ export async function POST(
     const { id } = await params
     const tweetId = parseInt(id, 10)
 
+    if (isNaN(tweetId)) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid tweet ID' } satisfies ApiResponse<never>,
+        { status: 400 }
+      )
+    }
+
     const existing = await prisma.like.findUnique({
       where: { userId_tweetId: { userId: session.userId, tweetId } },
     })
@@ -60,6 +67,13 @@ export async function DELETE(
 
     const { id } = await params
     const tweetId = parseInt(id, 10)
+
+    if (isNaN(tweetId)) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid tweet ID' } satisfies ApiResponse<never>,
+        { status: 400 }
+      )
+    }
 
     await prisma.like.deleteMany({
       where: { userId: session.userId, tweetId },

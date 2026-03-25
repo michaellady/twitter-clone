@@ -1,16 +1,21 @@
-import { PrismaClient } from '@/generated/prisma/client'
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
-import path from 'path'
+import { prisma } from '@/lib/prisma'
+import { vi } from 'vitest'
 
-const dbPath = path.join(process.cwd(), 'prisma', 'dev.db')
-const adapter = new PrismaBetterSqlite3({ url: `file:${dbPath}` })
-const prisma = new PrismaClient({ adapter })
+// Mock iron-session's getSession since cookies() is unavailable outside Next.js
+vi.mock('@/lib/session', () => ({
+  getSession: vi.fn().mockResolvedValue({
+    userId: undefined as number | undefined,
+    username: undefined as string | undefined,
+    save: vi.fn(),
+    destroy: vi.fn(),
+  }),
+}))
 
 beforeEach(async () => {
-  await prisma.like.deleteMany()
-  await prisma.follow.deleteMany()
-  await prisma.tweet.deleteMany()
-  await prisma.user.deleteMany()
+  await prisma.$executeRawUnsafe('DELETE FROM "Like"')
+  await prisma.$executeRawUnsafe('DELETE FROM "Follow"')
+  await prisma.$executeRawUnsafe('DELETE FROM "Tweet"')
+  await prisma.$executeRawUnsafe('DELETE FROM "User"')
 })
 
 afterAll(async () => {

@@ -6,6 +6,11 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    poolOptions: {
+      forks: { singleFork: false },
+    },
+    fileParallelism: false,
+    sequence: { concurrent: false },
   },
   resolve: {
     alias: {
